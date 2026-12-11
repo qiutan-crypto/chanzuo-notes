@@ -1,3 +1,4 @@
+// capture.js v3 (chanzuo: no board pass; __gb(ts) / __sample(a,b) draw grids in background, read window.__gd then screenshot)
 // capture.js v2 — paste the WHOLE file into the javascript tool on a YouTube watch page (Trusted Types forbids eval of a URL/file).
 // Re-paste after any page navigation. Every call returns fast; long work runs in the background and is polled.
 //
@@ -27,7 +28,7 @@ async function boards(v,step){const S=window.__S;const W=64,H=36,N=W*H;const c=d
   if(wh/N<0.45)continue;if(cur){let diff=0;for(let i=0;i<N;i++)if(M[i]!==cur.m[i])diff++;if(diff/N<0.09&&t-cur.e<=step*2){cur.e=t;cur.m=M;continue}}cur={s:t,e:t,m:M};S.groups.push(cur)}}
 window.__kick=function(id,hasSubs){const S=window.__S=Object.assign(window.__S,{id,ph:'load',t:0,dur:null,rec:0,e:null,strips:[],groups:[],cursor:0});
  (async()=>{try{const u=new URL(location.href);if(u.searchParams.get('v')!==id){const p=document.querySelector('#movie_player');if(p&&p.loadVideoById){p.loadVideoById(id)}else{location.href='/watch?v='+id;return}}await sleep(2500);let v=await ready();S.dur=v.duration;
-  if(hasSubs){S.ph='subs';await subs(v,1.5)}S.ph='boards';await boards(v,3);S.ph='done'}catch(e){S.e=String(e)}})();return 'kicked '+id};
+  if(hasSubs){S.ph='subs';await subs(v,1.5)}S.ph='done'}catch(e){S.e=String(e)}})();return 'kicked '+id};
 window.__st=function(){const S=window.__S;return{id:S.id,ph:S.ph,t:Math.round(S.t),n:S.strips.length,dur:S.dur&&Math.round(S.dur),rec:S.rec,e:S.e}};
 window.__wait=async function(){for(let i=0;i<35;i++){if(window.__S.ph==='done'||window.__S.e)break;await sleep(1000)}const r=JSON.stringify(window.__st());return window.__S.ph==='done'?r+' '+window.__S.groups.map(g=>g.s+'-'+g.e).join(' '):r};
 function ov(){let o=document.getElementById('__cl');if(!o){o=document.createElement('canvas');o.id='__cl';o.style.cssText='position:fixed;left:0;top:0;z-index:999999;background:#000;width:100vw;height:100vh';document.body.appendChild(o)}o.style.display='block';o.width=innerWidth;o.height=innerHeight;const x=o.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,o.width,o.height);return[o,x]}
@@ -38,4 +39,6 @@ window.__showR=function(a,b){const S=window.__S;const[o,x]=ov();const cols=4,row
 window.__next=async function(){const S=window.__S;const r=window.__showR(S.cursor,S.cursor+104);S.cursor=r.b;return r};
 window.__grid=async function(ts,cols){cols=cols||4;let v=V();const[o,x]=ov();const rows=Math.ceil(ts.length/cols);const W=innerWidth/cols,H=Math.min(innerHeight/rows,W*9/16);
  for(let i=0;i<ts.length;i++){if(!(v.duration>0))v=await recover();await seek(v,ts[i],120);const X=(i%cols)*W,Y=Math.floor(i/cols)*H;x.drawImage(v,0,0,v.videoWidth,v.videoHeight,X,Y,W-4,H-4);x.fillStyle='#000';x.fillRect(X,Y,52,15);x.fillStyle='#ff0';x.font='13px monospace';x.fillText(Math.round(ts[i])+'s',X+2,Y+12)}return'ok'};
+window.__gb=function(ts,c){window.__gd=0;__grid(ts,c||4).then(r=>window.__gd=r);return 'started'};
+window.__sample=function(a,b){const ts=[];const st=(b-a)/16;for(let i=0;i<16;i++)ts.push(Math.round(a+st*i));return __gb(ts,4)};
 return 'helpers ready';})()
