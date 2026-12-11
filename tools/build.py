@@ -11,7 +11,7 @@ secs=[]; done={}
 for p in sorted(glob.glob(os.path.join(here,'episodes','ep*.py'))):
     sp=importlib.util.spec_from_file_location('ep',p); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
     link=lambda t:f'<a class="t" data-v="{m.V}" data-t="{t}" href="https://www.youtube.com/watch?v={m.V}&t={t}s">{fmt(t)}</a>'
-    o=[f'<section id="ep-{m.N}" data-v="{m.V}" data-n="{m.N}">\n<h2>第 {m.N} 集</h2>',
+    o=[f'<section id="ep-{m.N}" data-v="{m.V}" data-n="{m.N}">\n<h2>第 {m.N} 集　{getattr(m,"T","")}</h2>',
        f'<div class="meta">{m.DUR} · {"字幕版" if m.SUB else "无字幕（仅整理白板与讲义）"}{" · "+m.DATE if m.DATE else ""} · <a href="https://www.youtube.com/watch?v={m.V}">在 YouTube 打开</a></div>',
        f'<div class="note">{m.NOTE}</div>',
        '<h3>一、讲义与白板（书写内容）</h3>\n<p class="hint">点时间可跳到写这块板 / 放这页讲义的位置。黄底是印刷讲义，蓝底是白板手写。</p>\n<div class="grid">']
@@ -23,7 +23,7 @@ for p in sorted(glob.glob(os.path.join(here,'episodes','ep*.py'))):
         for t,k,html in m.S:
             o.append(f'<div class="seg">{link(t)}<div>\n<b class="k">{k}</b>\n{html}</div></div>')
     o.append('</section>')
-    secs.append('\n'.join(o)); done[m.N]='已整理' if m.S else '仅白板'
+    secs.append('\n'.join(o)); done[m.N]=['已整理' if m.S else '仅白板',getattr(m,'T','')]
 t=open(os.path.join(here,'template.html'),encoding='utf-8').read()
 t=t.replace('%%SECTIONS%%','\n\n'.join(secs)).replace('%%DONE%%',str(len(done))).replace('%%DONESET%%',json.dumps(done))
 open(os.path.join(here,'..','index.html'),'w',encoding='utf-8').write(t)
