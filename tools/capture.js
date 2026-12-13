@@ -1,3 +1,4 @@
+// capture.js v3.2 (__bd(5) board scan → __K2() key times)
 // capture.js v3.1 (generation guard: a new __kick stops the previous subtitle loop)
 // capture.js v3 (chanzuo: no board pass; __gb(ts) / __sample(a,b) draw grids in background, read window.__gd then screenshot)
 // capture.js v2 — paste the WHOLE file into the javascript tool on a YouTube watch page (Trusted Types forbids eval of a URL/file).
@@ -42,4 +43,6 @@ window.__grid=async function(ts,cols){cols=cols||4;let v=V();const[o,x]=ov();con
  for(let i=0;i<ts.length;i++){if(!(v.duration>0))v=await recover();await seek(v,ts[i],120);const X=(i%cols)*W,Y=Math.floor(i/cols)*H;x.drawImage(v,0,0,v.videoWidth,v.videoHeight,X,Y,W-4,H-4);x.fillStyle='#000';x.fillRect(X,Y,52,15);x.fillStyle='#ff0';x.font='13px monospace';x.fillText(Math.round(ts[i])+'s',X+2,Y+12)}return'ok'};
 window.__gb=function(ts,c){window.__gd=0;__grid(ts,c||4).then(r=>window.__gd=r);return 'started'};
 window.__sample=function(a,b){const ts=[];const st=(b-a)/16;for(let i=0;i<16;i++)ts.push(Math.round(a+st*i));return __gb(ts,4)};
+window.__bd=async function(step){const v=V();const S=window.__S;S.groups=[];S.ph='boards';const W=64,H=36,N=W*H;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});let cur=null;for(let t=2;t<v.duration-1;t+=step){await seek(v,t,40);S.t=t;x.drawImage(v,0,0,W,H);const d=x.getImageData(0,0,W,H).data;const M=new Uint8Array(N);let wh=0;for(let i=0;i<N;i++){const mn=Math.min(d[i*4],d[i*4+1],d[i*4+2]);if(mn>185)wh++;else M[i]=1}if(wh/N<0.45)continue;if(cur){let diff=0;for(let i=0;i<N;i++)if(M[i]!==cur.m[i])diff++;if(diff/N<0.09&&t-cur.e<=step*2){cur.e=t;cur.m=M;continue}}cur={s:t,e:t,m:M};S.groups.push(cur)}S.ph='done'};
+window.__K2=function(){const a=window.__S.groups.filter(g=>g.e-g.s>=5).map(g=>g.e);return a.filter((t,i)=>i==a.length-1||a[i+1]-t>35)};
 return 'helpers ready';})()
